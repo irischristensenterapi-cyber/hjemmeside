@@ -30,7 +30,7 @@ button,input,select,textarea{font:inherit;color:inherit}
 #stage{position:fixed;inset:0;overflow:hidden}
 #decor{position:absolute;inset:0;pointer-events:none}
 #decor svg{position:absolute;overflow:visible;transition:transform .9s var(--ease-out)}
-#wrap{position:absolute;left:0;right:var(--ui-right,0px);top:var(--ui-top);bottom:var(--ui-bottom);display:grid;place-items:center;perspective:2800px;perspective-origin:50% 40%}
+#wrap{position:absolute;left:var(--ui-left,0px);right:var(--ui-right,0px);top:var(--ui-top);bottom:var(--ui-bottom);display:grid;place-items:center;perspective:2800px;perspective-origin:50% 40%}
 #carrier{transform-style:preserve-3d}
 #book{position:relative;width:calc(var(--pw)*2);height:var(--ph);transform-style:preserve-3d}
 body.single #book{width:var(--pw)}
@@ -127,14 +127,21 @@ body.editing .el-form *{pointer-events:none}
 .tome svg{position:absolute;right:-8%;top:-4%;width:70%;height:70%;overflow:visible}
 .tome span{position:absolute;left:10%;right:7%;bottom:9%;font:400 clamp(12.5px,2.05vw,32px)/1.02 var(--display);letter-spacing:-.015em;text-align:left;hyphens:auto;overflow-wrap:break-word}
 @keyframes rise{from{transform:translateY(40px) scale(var(--s,1));opacity:0}to{transform:scale(var(--s,1));opacity:1}}
-body.intro .shelf{opacity:0;pointer-events:none}
+body.intro .shelf,body.intro .side{opacity:0;pointer-events:none}
 body.intro #nav,body.intro #hint{opacity:0!important;pointer-events:none}
 .shelf{transition:opacity .7s .5s}
+.side{display:none}
 @media (min-width:900px){
-  /* Efter åbningen står de øvrige bøger til højre */
-  .shelf{position:fixed;right:26px;bottom:84px;gap:7px;padding:0 14px}
-  .spine{width:54px;height:calc(var(--h,56px)*3.5);padding:0}
-  .spine .sp-label{writing-mode:vertical-rl;transform:rotate(180deg);font-size:16px}
+  /* Efter åbningen står de øvrige bøger lodret ved siden af den åbne */
+  .shelf{display:none}
+  .side{position:fixed;bottom:104px;z-index:12;display:flex;align-items:flex-end;gap:10px}
+  #side-l{left:34px}
+  #side-r{right:34px}
+  .side .spine{width:64px;height:calc(var(--h,56px)*5.4);padding:0;animation:rise .8s var(--ease-out) both}
+  .side .spine .sp-label{writing-mode:vertical-rl;transform:rotate(180deg);font-size:17px}
+  .side .spine .sp-body{box-shadow:inset 0 0 0 1px rgba(49,36,74,.12),inset -8px 0 0 rgba(49,36,74,.07),0 14px 24px rgba(49,36,74,.2)}
+  .side .spine:hover{transform:rotate(var(--tilt,0deg)) translateY(-8px)}
+  body.intro .side{opacity:0;pointer-events:none}
 }
 
 /* Navigation */
@@ -243,6 +250,8 @@ body.editing .page.active-page::before{content:"";position:absolute;inset:0;box-
 </header>
 
 <div id="intro" hidden></div>
+<nav class="side" id="side-l" aria-label="Bøger før"></nav>
+<nav class="side" id="side-r" aria-label="Bøger efter"></nav>
 
 <div id="hint" aria-hidden="true"><svg class="icon" viewBox="0 0 24 24"><path d="M12 5v14M6 13l6 6 6-6"/></svg><span>Scroll for at bladre</span></div>
 
@@ -527,17 +536,19 @@ function resolveSrc(src){
 
 /* ---------- Hylden ---------- */
 const SPINE_SHAPE = [{h:58, tilt:0}, {h:52, tilt:-4}, {h:62, tilt:0}];
-function renderShelf(){
-  const shelf = $("#shelf");
-  shelf.innerHTML = doc.books.map((b, i) => {
+function renderShelf(active = bookIdx){
+  const mk = (b, i, tilt) => {
     const s = SPINE_SHAPE[i % SPINE_SHAPE.length];
-    return `<button type="button" class="spine${i === bookIdx ? " out" : ""}" data-book="${i}" ${i === bookIdx ? 'aria-current="page"' : ""} style="--c:${col(b.color)};--h:${s.h}px;--tilt:${s.tilt}deg"><span class="sp-body"></span><span class="sp-label">${esc(b.title)}</span></button>`;
-  }).join("");
+    return `<button type="button" class="spine${i === active ? " out" : ""}" data-book="${i}" ${i === active ? 'aria-current="page"' : ""} style="--c:${col(b.color)};--h:${s.h}px;--tilt:${tilt == null ? s.tilt : tilt}deg"><span class="sp-body"></span><span class="sp-label">${esc(b.title)}</span></button>`;
+  };
+  $("#shelf").innerHTML = doc.books.map((b, i) => mk(b, i)).join("");
+  $("#side-l").innerHTML = doc.books.map((b, i) => i < active ? mk(b, i, 2.5) : "").join("");
+  $("#side-r").innerHTML = doc.books.map((b, i) => i > active ? mk(b, i, -2.5) : "").join("");
   $("#site-name").textContent = doc.siteName || "";
 }
-$("#shelf").addEventListener("click", e => { const b = e.target.closest(".spine"); if (b) openBook(+b.dataset.book); });
+document.addEventListener("click", e => { const b = e.target.closest(".spine"); if (b) openBook(+b.dataset.book); });
 $("#site-name").addEventListener("click", () => openBook(0));
-const spineOf = i => document.querySelector(`.spine[data-book="${i}"]`);
+const spineOf = i => [...document.querySelectorAll(`.spine[data-book="${i}"]`)].find(x => x.getClientRects().length) || null;
 
 /* ---------- Tegn bogen ---------- */
 function formNode(el){
@@ -703,10 +714,11 @@ function scrollToTop(ms){
 }
 
 /* ---------- Tag en bog ned fra hylden ---------- */
-let introRect = null;
+let flyOrigin = null;
 function flyFrom(i){
-  const sr = introRect || spineOf(i).getBoundingClientRect();
-  const rot = introRect ? 6 : 82;
+  const o = flyOrigin || (spineOf(i) && {rect: spineOf(i).getBoundingClientRect(), rot: 82});
+  if (!o) return null;
+  const sr = o.rect, rot = o.rot;
   const cr = leaves[0].front.getBoundingClientRect();
   const s = Math.max(.04, sr.height / cr.height);
   const dx = (sr.left + sr.width/2) - (cr.left + cr.width/2);
@@ -715,7 +727,8 @@ function flyFrom(i){
 }
 async function fly(dir, i){
   if (reduce.matches) return;
-  const [start, mid] = flyFrom(i), end = "translate(0px, 0px) scale(1) rotateY(0deg)";
+  const from = flyFrom(i); if (!from) return;
+  const [start, mid] = from, end = "translate(0px, 0px) scale(1) rotateY(0deg)";
   const inFrames = [{transform:start, opacity:0, offset:0}, {transform:start, opacity:1, offset:.1}, {transform:mid, offset:.5}, {transform:end, opacity:1, offset:1}];
   const outFrames = [{transform:end, opacity:1, offset:0}, {transform:mid, offset:.5}, {transform:start, opacity:1, offset:.9}, {transform:start, opacity:0, offset:1}];
   const a = carrier.animate(dir === "in" ? inFrames : outFrames,
@@ -731,19 +744,23 @@ async function openBook(i, opt = {}){
   if (i === bookIdx && !opt.initial) { if (opt.pageId) goToPage(opt.pageId); else goToStep(0); return; }
   switching = true;
   stopTextEdit(); selectedId = null; closePops(); renderInspector();
+  let inOrigin = null;
   if (!opt.initial) {
+    const sp = spineOf(i); if (sp) inOrigin = {rect: sp.getBoundingClientRect(), rot: 82};
     await scrollToTop(Math.min(700, 180 + progress() * 120));
+    renderShelf(i);               // den gamle bog får sin plads ved siden af den nye
+    flyOrigin = null;
     await fly("out", bookIdx);
-    spineOf(bookIdx)?.classList.remove("out"); spineOf(bookIdx)?.removeAttribute("aria-current");
     await sleep(reduce.matches ? 0 : 120);
   }
   bookIdx = i; activePageId = null; past = []; future = []; syncUndo();
   if (!(editing && wantsEdit)) history.replaceState(null, "", "#" + BK().id);
   window.scrollTo(0, 0);
-  renderBook();
-  spineOf(i).classList.add("out"); spineOf(i).setAttribute("aria-current", "page");
+  renderShelf(); layout.lastPw = null; layout();
   carrier.style.opacity = "";
+  flyOrigin = inOrigin;
   await fly("in", i);
+  flyOrigin = null;
   switching = false; update();
   if (editing) setActivePage(PG()[0].id);
   if (opt.pageId) { await sleep(150); goToPage(opt.pageId); }
@@ -766,9 +783,9 @@ async function leaveIntro(i){
   if (!document.body.classList.contains("intro")) return;
   clearTimeout(introTimer);
   const intro = $("#intro");
-  if (i !== bookIdx) { bookIdx = i; renderShelf(); renderBook(); }
+  if (i !== bookIdx) { bookIdx = i; renderShelf(); layout.lastPw = null; layout(); }
   const tome = intro.querySelector(`.tome[data-book="${i}"]`);
-  introRect = tome.getBoundingClientRect();
+  flyOrigin = {rect: tome.getBoundingClientRect(), rot: 6};
   tome.style.visibility = "hidden";
   intro.classList.add("leave");
   document.body.classList.remove("intro");
@@ -776,7 +793,7 @@ async function leaveIntro(i){
   window.scrollTo(0, 0);
   carrier.style.opacity = "";
   await fly("in", i);
-  introRect = null; intro.hidden = true; intro.innerHTML = "";
+  flyOrigin = null; intro.hidden = true; intro.innerHTML = "";
   switching = false; update();
 }
 
@@ -790,9 +807,11 @@ function layout(keepPage){
   const top = hdrTop + $("#top").offsetHeight + 14, bottom = 76;
   document.documentElement.style.setProperty("--ui-top", top + "px");
   document.documentElement.style.setProperty("--ui-bottom", bottom + "px");
-  const rr = vw >= 900 ? 210 : 0;
+  const sideN = Math.max(bookIdx, doc.books.length - 1 - bookIdx);
+  const rr = vw >= 900 ? sideN * 74 + 64 : 0;
   document.documentElement.style.setProperty("--ui-right", rr + "px");
-  const availW = vw - rr;
+  document.documentElement.style.setProperty("--ui-left", rr + "px");
+  const availW = vw - 2 * rr;
   const availH = vh - top - bottom - 12;
   const newMode = (vw >= 820 && vw / vh > 1.05) ? "spread" : "single";
   if (newMode === "spread") { ph = Math.min(availH, (availW * 0.92) / (2 * ASPECT)); pw = ph * ASPECT; }

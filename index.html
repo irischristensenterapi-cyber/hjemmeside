@@ -337,7 +337,7 @@ function artSVG(n){
 const uid = () => Math.random().toString(36).slice(2, 9);
 const T = (x,y,w,html,o={}) => ({id:uid(), type:"text", x, y, w, html, font:o.font||"body", size:o.size||3.3, color:o.color||"ink", align:o.align||"left", lh:o.lh||(o.font==="display"?1:1.5), rot:o.rot||0});
 const H = (x,y,w,html,o={}) => T(x,y,w,html,{font:"display", color:"coralInk", size:9, ...o});
-const S = (shape,x,y,w,color,rot=0) => ({id:uid(), type:"shape", shape, x, y, w, color, rot});const R = (x,y,w,h,title,detail,minutes,amount,highlight=false) => ({id:uid(), type:"price", x,y,w,h,title,detail,minutes,amount,highlight,rot:0});
+const S = (shape,x,y,w,color,rot=0) => ({id:uid(), type:"shape", shape, x, y, w, color, rot});const R = (x,y,w,h,title,detail,minutes,amount,highlight=false) => ({id:uid(),type:"text",x,y,w,h,title,detail,minutes,amount,highlight,card:true,font:"body",size:3.3,color:"ink",align:"left",lh:1.35,rot:0});
 const I = (src,x,y,w,h,mask="round",rot=0) => ({id:uid(), type:"image", src, x, y, w, h, mask, fit:"cover", rot, alt:""});
 const B = (x,y,text,href,o={}) => ({id:uid(), type:"button", x, y, text, href, size:o.size||3.4, bg:o.bg||"ink", color:o.color||"lilac", rot:o.rot||0});
 const TOC = (x,y,w,o={}) => ({id:uid(), type:"toc", x, y, w, size:o.size||3.3, color:o.color||"ink", rot:0});
@@ -423,11 +423,11 @@ function defaultDoc(){
     ], {folio:false}),
     P("lilac", [
       H(10,8,80,"Priser",{size:9}),
-      T(10,22,78,"Intro samtale: online-møde eller telefonopkald<br>Gratis og uforpligtende, 20–30 min.",{size:3}),      T(10,34,58,"Samtale fysisk (60 minutter)",{size:3.1}), T(64,34,26,"350 kr.",{align:"right"}),
-      T(10,42,58,"Samtale online (60 minutter)",{size:3.1}), T(64,42,26,"285 kr.",{align:"right"}),
-      T(10,50,58,"Parsamtale, 75 min."), T(64,50,26,"1.400 kr.",{align:"right"}),
-      T(10,60,78,"Betaling gennem MobilePay eller kontant.",{size:3}),
-      S("leaf",66,68,26,"coral",-14)
+      R(8,20,84,13,"Intro samtale","Online-møde eller telefonopkald – gratis og uforpligtende","20–30 min","Gratis",true), R(8,35,84,13,"Samtale fysisk","","60 min","350 kr."),
+      R(8,50,84,13,"Samtale online","","60 min","285 kr."),
+      R(8,65,84,13,"Parsamtale","","75 min","1.400 kr."),
+      T(10,83,78,"Betaling gennem MobilePay eller kontant.",{size:3}),
+      
     ], {name:"Priser"}),
     P("pink", [
       H(10,8,80,"Find vej",{size:9}),
@@ -565,8 +565,8 @@ function formNode(el){
 function elNode(el){
   let n;
   if (el.type === "text") {
-    n = document.createElement("div"); n.className = "el el-text";
-    n.innerHTML = sanitize(el.html); n.dataset.font = el.font;
+    n = document.createElement("div"); n.className = el.card ? "el el-price" + (el.highlight ? " highlight" : "") : "el el-text";
+    n.innerHTML = el.card ? `<div class="el-price-copy"><div class="el-price-title">${esc(el.title)}</div>${el.detail ? `<div class="el-price-detail">${esc(el.detail)}</div>` : ""}</div><div class="el-price-time"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"></circle><path d="M12 7v5l3 2"></path></svg><span>${esc(el.minutes)}</span></div><div class="el-price-amount">${esc(el.amount)}</div>` : sanitize(el.html); n.dataset.font = el.card ? "display" : el.font;
     Object.assign(n.style, {fontSize: el.font === "body" ? `max(${el.size}cqw, 12.5px)` : el.size + "cqw", color: col(el.color), textAlign: el.align, lineHeight: el.lh});
   } else if (el.type === "button") {
     n = document.createElement("a"); n.className = "el el-button";
@@ -596,7 +596,7 @@ function elNode(el){
   }
   n.dataset.id = el.id;
   n.style.left = el.x + "%"; n.style.top = el.y + "%";
-  if (el.w != null && el.type !== "button") n.style.width = el.w + "%";  if (el.h != null && el.type === "price") n.style.height = el.h + "%";
+  if (el.w != null && el.type !== "button") n.style.width = el.w + "%"; if (el.card && el.h != null) n.style.height = el.h + "%";
   if (el.rot) { n.style.transform = `rotate(${el.rot}deg)`; n.style.setProperty("--r", el.rot + "deg"); }
   return n;
 }

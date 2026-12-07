@@ -60,7 +60,7 @@ body.single .spine-face{left:-30px}
 .el-text{white-space:normal;overflow-wrap:break-word;text-wrap:pretty}
 .el-text[data-font="display"]{font-family:var(--display);letter-spacing:-.02em;text-wrap:balance}
 .el-text[data-font="body"]{font-family:var(--body);font-weight:450}
-.el-text b,.el-text strong{font-weight:700}
+.el-text b,.el-text strong{font-weight:700}.el-price{box-sizing:border-box;display:grid;grid-template-columns:minmax(0,1fr) 31% 20%;align-items:center;gap:2%;padding:2.5% 3%;height:100%;border:1px solid rgba(49,36,74,.14);border-radius:2.2cqw;background:#fffdfa;color:var(--ink);font:450 max(3cqw,12px)/1.35 var(--body);box-shadow:0 2px 8px rgba(49,36,74,.045)}.el-price.highlight{background:#f1efdf;border-color:rgba(95,105,66,.28)}.el-price-copy{min-width:0}.el-price-title{font:400 1.16em/1.1 var(--display);letter-spacing:-.015em;color:var(--coral-ink);overflow-wrap:anywhere}.el-price-detail{margin-top:.35em;font-size:.68em;line-height:1.35;overflow-wrap:anywhere}.el-price-time{display:flex;align-items:center;gap:.35em;white-space:nowrap;font-size:.72em;color:var(--coral-ink)}.el-price-time svg{width:1.15em;height:1.15em;flex:none;stroke:currentColor;fill:none;stroke-width:1.7}.el-price-amount{text-align:right;white-space:nowrap;font:400 1.08em/1.1 var(--display);color:var(--coral-ink)}
 .el-button{-webkit-user-drag:none;display:inline-block;white-space:nowrap;font-family:var(--body);font-weight:650;text-decoration:none;padding:.78em 1.35em .82em;border-radius:999px;line-height:1;box-shadow:0 .3em .9em rgba(49,36,74,.18);transition:transform .25s var(--ease-out),box-shadow .25s var(--ease-out)}
 body:not(.editing) .el-button:hover{transform:translateY(-2px) rotate(var(--r,0deg));box-shadow:0 .5em 1.2em rgba(49,36,74,.24)}
 .el-img{overflow:hidden}
@@ -337,7 +337,7 @@ function artSVG(n){
 const uid = () => Math.random().toString(36).slice(2, 9);
 const T = (x,y,w,html,o={}) => ({id:uid(), type:"text", x, y, w, html, font:o.font||"body", size:o.size||3.3, color:o.color||"ink", align:o.align||"left", lh:o.lh||(o.font==="display"?1:1.5), rot:o.rot||0});
 const H = (x,y,w,html,o={}) => T(x,y,w,html,{font:"display", color:"coralInk", size:9, ...o});
-const S = (shape,x,y,w,color,rot=0) => ({id:uid(), type:"shape", shape, x, y, w, color, rot});
+const S = (shape,x,y,w,color,rot=0) => ({id:uid(), type:"shape", shape, x, y, w, color, rot});const R = (x,y,w,h,title,detail,minutes,amount,highlight=false) => ({id:uid(), type:"price", x,y,w,h,title,detail,minutes,amount,highlight,rot:0});
 const I = (src,x,y,w,h,mask="round",rot=0) => ({id:uid(), type:"image", src, x, y, w, h, mask, fit:"cover", rot, alt:""});
 const B = (x,y,text,href,o={}) => ({id:uid(), type:"button", x, y, text, href, size:o.size||3.4, bg:o.bg||"ink", color:o.color||"lilac", rot:o.rot||0});
 const TOC = (x,y,w,o={}) => ({id:uid(), type:"toc", x, y, w, size:o.size||3.3, color:o.color||"ink", rot:0});
@@ -596,7 +596,7 @@ function elNode(el){
   }
   n.dataset.id = el.id;
   n.style.left = el.x + "%"; n.style.top = el.y + "%";
-  if (el.w != null && el.type !== "button") n.style.width = el.w + "%";
+  if (el.w != null && el.type !== "button") n.style.width = el.w + "%";  if (el.h != null && el.type === "price") n.style.height = el.h + "%";
   if (el.rot) { n.style.transform = `rotate(${el.rot}deg)`; n.style.setProperty("--r", el.rot + "deg"); }
   return n;
 }

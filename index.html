@@ -350,98 +350,14 @@ function defaultDoc(){
     T(9,17.5,80,"Skriv et par ord om, hvad du gerne vil tale om. Jeg svarer inden for to hverdage.",{size:3}),
     FORM(9,29,82)
   ], {name:"Kontakt"});
-  const forside = [
-    P("pink", [
-      S("leaf",-12,-5,52,"coral",14), S("blob",66,-9,48,"mustard"), S("arc",64,73,34,"teal",-10), S("pebble",84,60,10,"peri",20),
-      H(10,25,90,"Iris<br>Christensen",{size:13,lh:.95}),
-      T(10,59,68,"Kognitiv psykoterapi for dig, der kæmper med angst, stress eller lavt selvværd",{size:3.6}),
-      B(10,77,"Skriv til mig","#side:" + form.id),
-    ], {folio:false}),
-    P("lilac", [
-      H(10,9,80,"Velkommen",{size:10}),
-      T(10,25,78,"Det kræver mod at række ud. Her kan du læse om mig og om praksis, og du kan skrive til mig, hvis du vil booke en første samtale eller bare har et spørgsmål."),
-      T(10,53,74,"Den første samtale er altid uforpligtende.",{size:3.1}),
-      S("soft",60,70,30,"pink",8), S("dot",54,86,6,"coral")
-    ], {name:"Velkommen"}),
-    form,
-    P("teal", [
-      H(10,8,80,"Det kan vi tale om",{size:8,color:"ink"}),
-      H(10,26,80,"Stress og travlhed",{size:4.8,color:"ink"}), T(10,32,78,"Når hverdagen løber fra dig, og kroppen siger fra.",{size:3}),
-      H(10,43,80,"Angst og uro",{size:4.8,color:"ink"}), T(10,49,78,"Bekymringer, der fylder mere, end du har lyst til.",{size:3}),
-      H(10,60,80,"Sorg og kriser",{size:4.8,color:"ink"}), T(10,66,78,"Tab, skilsmisse eller noget, der vendte op og ned på livet.",{size:3}),
-      H(10,77,80,"Relationer",{size:4.8,color:"ink"}), T(10,83,78,"Parforhold, familie og de mønstre, vi gentager.",{size:3})
-    ], {name:"Det kan vi tale om"}),
-    P("peri", [
-      I("art:1",10,8,80,48,"arch"),
-      H(10,61,80,"Lær mig at kende",{size:6.5,color:"ink"}),
-      T(10,71,74,"Læs om min baggrund, og hvordan jeg arbejder.",{size:3.1}),
-      B(10,81,"Om mig","#bog:om-mig")
-    ]),
-    P("pink", [
-      S("blob",-14,58,56,"mustard",0), S("leaf",64,-6,44,"coral",-160), S("pebble",72,78,12,"teal"),
-      H(14,32,72,"Iris Christensen<br>Psykoterapeut",{size:5.5,align:"center"}),
-      B(30,58,"Praktisk","#bog:praksis",{size:3.2})
-    ], {folio:false})
-  ];
-  const om = [
-    P("teal", [
-      S("blob",-16,60,58,"mustard"), S("leaf",62,-8,46,"coral",-160), S("pebble",80,80,10,"lilac"),
-      H(10,31,84,"Om mig",{size:18,color:"ink",lh:.9}),
-      T(10,52,66,"Min baggrund, min uddannelse og hvordan jeg arbejder.",{size:3.6})
-    ], {folio:false}),
-    P("lilac", [ I("art:5",10,9,80,72,"round",-1.5), S("squiggle",56,84,30,"coral") ]),
-    P("pink", [
-      H(10,9,80,"Hej, jeg hedder Iris",{size:8.5}),
-      T(10,31,78,"Jeg begyndte at have samtaler i 2025, da jeg startede på uddannelsen til kognitiv terapeut."),
-      T(10,55,78,"Jeg tror på, at forandring sker i et trygt rum, hvor der er plads til både alvor og humor. Du bestemmer tempoet.")
-    ], {name:"Hej"}),
-    P("lilac", [
-      H(10,8,80,"Uddannelse",{size:9}),
-      H(10,22,20,"2025",{size:4.3}), T(30,22.6,62,"BA i Europæisk Etnologi, Københavns Universitet.",{size:2.8}), H(10,39,20,"2025",{size:4.3}), T(30,39.6,62,"Social Psychology Theory and Methods, Kognitionspsykologi og Udviklingspsykologi, Københavns Universitet.",{size:2.6}), H(10,60,20,"2026",{size:4.3}), T(30,60.6,62,"1-Årig uddannelse i kognitiv terapi, Wattar Gruppen",{size:2.8}), H(10,78,20,"2027",{size:4.3}), T(30,78.6,62,"Certificeret kognitiv gruppeterapeut, Wattar Gruppen",{size:2.8})
-    ], {name:"Uddannelse"}),
-    P("mustard", [
-      H(10,9,80,"Sådan arbejder jeg",{size:8.5}),
-      T(10,31,78,"Samtalerne tager udgangspunkt i dig og det, du står i. Jeg arbejder primært med kognitiv og eksistentiel terapi, og vi aftaler sammen, hvad du vil have ud af forløbet."),
-      T(10,61,72,"Et forløb er typisk mellem 6 og 12 samtaler.",{size:3.1}),
-      S("arc",68,74,24,"teal",4)
-    ], {name:"Sådan arbejder jeg"}),
-    P("teal", [
-      S("soft",-10,-8,46,"pink",-12), S("dot",78,74,12,"mustard"),
-      H(14,38,72,"Tak fordi du læste med.",{size:7,align:"center",color:"ink"}),
-      B(33,58,"Kontakt mig","#bog:forside:" + form.id,{size:3.2})
-    ], {folio:false})
-  ];
-  const praksis = [
-    P("mustard", [
-      S("soft",58,-10,52,"pink",10), S("squiggle",8,82,30,"teal"), S("pebble",80,70,12,"coral"),
-      H(10,30,84,"Praktisk",{size:12.5,lh:.95}),
-      T(10,56,66,"Priser, adresse, henvisning og afbud.",{size:3.6})
-    ], {folio:false}),
-    P("lilac", [
-      H(10,8,80,"Priser",{size:9}),
-      R(8,20,84,21,"Intro samtale","Online-møde eller telefonopkald","20-30 min","Gratis",true), R(8,42,84,17,"Samtale online","","60 min","285kr."),
-      R(8,62,84,17,"Samtale fysisk","","60 min","350kr."),
-      
-      T(10,83,78,"Betaling gennem MobilePay eller kontant.",{size:3}),
-      
-    ], {name:"Priser"}),
-    P("pink", [
-      H(10,8,80,"Find vej",{size:9}),
-      H(10,25,80,"Adresse",{size:4.6,color:"ink"}), T(10,31,78,"Eksempelvej 12, 1. sal<br>8000 Aarhus C"),
-      H(10,45,80,"Træffetider",{size:4.6,color:"ink"}), T(10,51,78,"Mandag til torsdag 9–17<br>Fredag 9–14"),
-      H(10,65,80,"Telefon",{size:4.6,color:"ink"}), T(10,71,78,"12 34 56 78")
-    ], {name:"Adresse og tider"}),
-    P("teal", [
-      H(10,8,80,"Henvisning og tilskud",{size:7.5,color:"ink"}),
-      T(10,30,78,"Har du en henvisning fra din læge, kan du i nogle tilfælde få tilskud til samtalerne. Mange sundhedsforsikringer giver også tilskud."),
-      T(10,56,78,"Spørg mig gerne, hvis du er i tvivl om, hvad du har ret til.",{size:3.1}),
-      S("blob",66,74,24,"mustard")
-    ], {name:"Henvisning og tilskud"}),
+  const findVejKontakt = JSON.parse(JSON.stringify(form)); findVejKontakt.id = "p" + uid(); findVejKontakt.bg = "pink"; findVejKontakt.name = "Kontakt mig"; findVejKontakt.els.forEach(el => { el.id = uid(); }); const forside = [
+    findVejKontakt,
+    P("teal", [H(10,8,80,"Afbud",{size:9,color:"ink"}),T(10,24,78,"Afbud skal ske senest 24 timer før samtalen. Ved senere afbud betaler du det fulde honorar."),H(10,49,80,"Tavshedspligt",{size:5,color:"ink"}),T(10,56,78,"Som psykoterapeut har jeg tavshedspligt. Det, du fortæller, bliver mellem os."),S("blob",66,74,24,"mustard")],{name:"Afbud og tavshedspligt"}),
     P("peri", [
       H(10,8,80,"Afbud",{size:9,color:"ink"}),
       T(10,24,78,"Afbud skal ske senest 24 timer før samtalen. Ved senere afbud betaler du det fulde honorar."),
       H(10,49,80,"Tavshedspligt",{size:5,color:"ink"}),
-      T(10,56,78,"Som autoriseret psykoterapeut har jeg tavshedspligt. Det, du fortæller, bliver mellem os.")
+      T(10,56,78,"Som psykoterapeut har jeg tavshedspligt. Det, du fortæller, bliver mellem os.")
     ], {name:"Afbud"}),
     P("mustard", [
       S("arc",62,66,34,"teal",-8), S("pebble",10,12,14,"coral"),

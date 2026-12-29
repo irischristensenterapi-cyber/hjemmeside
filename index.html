@@ -66,9 +66,9 @@ body:not(.editing) .el-button:hover{transform:translateY(-2px) rotate(var(--r,0d
 .el-img{overflow:hidden}
 .el-img img{display:block;width:100%;height:100%;pointer-events:none;user-select:none}
 /* Tekst og foto på siden om samtaler */
-body:not(.editing) .page.room-layout{display:flex;flex-direction:column;gap:2.5%;padding:7% 10% 8%}
+body:not(.editing) .page.room-layout{display:flex;flex-direction:column;gap:3%;padding:17% 10% 6%}
 body:not(.editing) .page.room-layout > .el{position:relative;left:auto!important;top:auto!important;width:100%!important;transform:none!important;flex:none}
-body:not(.editing) .page.room-layout > .el-img{flex:0 0 50%;align-self:center;min-height:0;width:68%!important;height:50%!important;border-radius:3cqw;box-shadow:0 .6cqw 1.5cqw rgba(49,36,74,.15)}
+body:not(.editing) .page.room-layout > .el-img{flex:none;align-self:center;min-height:0;width:60cqw!important;height:44cqh!important;margin-top:3cqh;border-radius:3cqw;box-shadow:0 .6cqw 1.5cqw rgba(49,36,74,.15)}
 body:not(.editing) .page.room-layout > .el-img img{object-fit:cover!important;object-position:center bottom}
 body:not(.editing) .page.welcome-layout{display:flex;flex-direction:column;justify-content:flex-start;gap:2.5%;padding:7% 10% 9%}
 body:not(.editing) .page.welcome-layout > .el-text{position:relative;left:auto!important;top:auto!important;width:100%!important;transform:none!important;flex:none;z-index:1}
@@ -454,9 +454,9 @@ function defaultDoc(){
       
     ], {name:"Priser"}),
     P("pink", [
-      H(10,8,80,"Samtaler på din måde",{size:8.5}),
-      T(10,20,80,"Vi kan mødes i hyggelige omgivelser eller bruge videoopkald, hvad end der føles mest behageligt for dig.",{size:4.1}),
-      {...I("images/IMG_9191.jpeg",10,44,80,48,"rect"), fit:"cover", alt:"Terapilokalet med stole og et lille bord ved vinduet"}
+      H(10,16,80,"Samtaler på din måde",{size:8.5}),
+      T(10,29,80,"Vi kan mødes i hyggelige omgivelser eller bruge videoopkald, hvad end der føles mest behageligt for dig.",{size:4.1}),
+      {...I("images/IMG_9191.jpeg",20,50,60,44,"rect"), fit:"cover", alt:"Terapilokalet med stole og et lille bord ved vinduet"}
     ], {name:"Samtaler på din måde"}),
     P("peri", [
       H(10,8,80,"Afbud",{size:9,color:"ink"}),

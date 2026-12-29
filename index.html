@@ -645,12 +645,12 @@ function renderBook(){
     const front = document.createElement("div"); front.className = "face front";
     front.append(pageNode(a, "right")); front.insertAdjacentHTML("beforeend", '<div class="shade"></div>');
     const back = document.createElement("div"); back.className = "face back";
-    if (b) back.append(pageNode(b, "left")); else back.insertAdjacentHTML("beforeend", '<div class="blank"></div>');
+    if (b) back.append(pageNode(b, "left")); else if (!(mode === "spread" && BK().id === "om-mig" && a === pages[pages.length - 1])) back.insertAdjacentHTML("beforeend", '<div class="blank"></div>');
     back.insertAdjacentHTML("beforeend", '<div class="shade"></div>');
     leaf.append(front, back); book.append(leaf);
     return {leaf, front, back, fs: front.querySelector(".shade"), bs: back.querySelector(".shade")};
   });
-  steps = mode === "spread" ? leaves.length : leaves.length - 1;
+  steps = mode === "spread" ? leaves.length - (BK().id === "om-mig" && pages.length % 2 === 1 ? 1 : 0) : leaves.length - 1;
   track.innerHTML = Array.from({length: steps + 1}, () => '<div class="step"></div>').join("");
   stepH = track.firstElementChild.offsetHeight || innerHeight;
   carrier.style.transformOrigin = (mode === "spread" ? pw : pw/2) + "px 50%";
@@ -683,7 +683,8 @@ function update(){
   });
   let shift = 0, left = 0, width = mode === "spread" ? 2*pw : pw;
   if (mode === "spread") {
-    const a = smooth(clamp(p, 0, 1)), b = smooth(clamp(p - (steps - 1), 0, 1));
+    const endOnFront = BK().id === "om-mig" && PG().length % 2 === 1;
+    const a = smooth(clamp(p, 0, 1)), b = endOnFront ? 0 : smooth(clamp(p - (steps - 1), 0, 1));
     shift = -pw/2 * (1 - a) + pw/2 * b;
     const la = clamp((ts[0] - .5) * 2, 0, 1), rb = clamp((ts[N-1] - .5) * 2, 0, 1);
     left = pw * (1 - la); width = 2*pw - pw*(1 - la) - pw*rb;

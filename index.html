@@ -72,9 +72,9 @@ body:not(.editing) .page.room-layout > .el-text{align-self:center;text-align:cen
 body:not(.editing) .page.room-layout > .el-text[data-font="body"]{margin-top:auto}
 body:not(.editing) .page.room-layout > .el-img{flex:0 1 50cqh;align-self:center;min-height:0;width:68cqw!important;height:50cqh!important;margin-top:auto;margin-bottom:calc(5cqh + 1cm);border-radius:3cqw;box-shadow:0 .6cqw 1.5cqw rgba(49,36,74,.15)}
 body:not(.editing) .page.room-layout > .el-img img{object-fit:cover!important;object-position:center bottom}
-body:not(.editing) .page.welcome-layout{display:flex;flex-direction:column;justify-content:flex-start;gap:2.5%;padding:7% 10% 9%}
+body:not(.editing) .page.welcome-layout{display:flex;flex-direction:column;justify-content:flex-start;gap:3.8%;padding:10% 10% 7%}
 body:not(.editing) .page.welcome-layout > .el-text{position:relative;left:auto!important;top:auto!important;width:100%!important;transform:none!important;flex:none;z-index:1}
-body:not(.editing) .page.welcome-layout > .el-text[data-font="body"]{font-size:max(4cqw,14px)!important;line-height:1.45!important}
+body:not(.editing) .page.welcome-layout > .el-text[data-font="body"]{font-size:max(4.6cqw,14px)!important;line-height:1.45!important}
 body:not(.editing) .page.welcome-layout > .el-text:nth-child(4){margin-top:0}
 body:not(.editing) .page.welcome-layout > .el-text:nth-child(5){margin-top:0}
 body:not(.editing) .page.personal-layout{display:flex;flex-direction:column;justify-content:flex-start;gap:2.5cqh;padding:10% 10% 10%}
@@ -252,6 +252,7 @@ body.editing .page.active-page::before{content:"";position:absolute;inset:0;box-
   #hint svg{animation:none}
   #decor svg,.spine,.spine .sp-body{transition:none}
 }
+@media(max-width:360px){body:not(.editing) .page.welcome-layout{gap:2.5%;padding:8% 9% 6%}body:not(.editing) .page.welcome-layout > .el-text[data-font="body"]{font-size:13px!important}}
 </style>
 </head>
 <body>

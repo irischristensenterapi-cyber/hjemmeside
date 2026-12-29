@@ -77,6 +77,10 @@ body:not(.editing) .page.welcome-layout > .el-text{position:relative;left:auto!i
 body:not(.editing) .page.welcome-layout > .el-text[data-font="body"]{font-size:max(4.6cqw,14px)!important;line-height:1.45!important}
 body:not(.editing) .page.welcome-layout > .el-text:nth-child(4){margin-top:0}
 body:not(.editing) .page.welcome-layout > .el-text:nth-child(5){margin-top:0}
+body:not(.editing) .page.topics-layout{display:flex;flex-direction:column;padding:8% 10% 12%}
+body:not(.editing) .page.topics-layout > .el-text{position:relative;left:auto!important;top:auto!important;width:100%!important;transform:none!important;flex:none}
+body:not(.editing) .page.topics-layout > .el-text[data-font="display"]:not(:first-child){margin-top:auto}
+body:not(.editing) .page.topics-layout > .el-text[data-font="body"]{margin-top:1.5cqh}
 body:not(.editing) .page.personal-layout{display:flex;flex-direction:column;justify-content:flex-start;gap:2.5cqh;padding:10% 10% 10%}
 body:not(.editing) .page.personal-layout > .el-text{position:relative;left:auto!important;top:auto!important;width:100%!important;transform:none!important;flex:none;z-index:1}
 body:not(.editing) .page.personal-layout > .el-text[data-font="body"]{font-size:max(3.8cqw,12.5px)!important;line-height:1.45!important}
@@ -388,10 +392,9 @@ function defaultDoc(){
     form,
     P("teal", [
       H(10,8,80,"Det kan vi tale om",{size:8,color:"ink"}),
-      H(10,26,80,"Stress og travlhed",{size:4.8,color:"ink"}), T(10,32,78,"Når hverdagen løber fra dig, og kroppen siger fra.",{size:3}),
-      H(10,43,80,"Angst og uro",{size:4.8,color:"ink"}), T(10,49,78,"Bekymringer, der fylder mere, end du har lyst til.",{size:3}),
-      H(10,60,80,"Sorg og kriser",{size:4.8,color:"ink"}), T(10,66,78,"Tab, skilsmisse eller noget, der vendte op og ned på livet.",{size:3}),
-      H(10,77,80,"Relationer",{size:4.8,color:"ink"}), T(10,83,78,"Parforhold, familie og de mønstre, vi gentager.",{size:3})
+      H(10,24,80,"Stress og travlhed",{size:4.8,color:"ink"}), T(10,31,78,"Når tempoet er højt, kan selv pauserne føles urolige. Vi kan sammen undersøge, hvad der presser dig, og finde plads til mere ro.",{size:3.3}),
+      H(10,47,80,"Angst og uro",{size:4.8,color:"ink"}), T(10,54,78,"Bekymringer eller uro i kroppen kan fylde meget. Vi kan sammen se på, hvad der sætter angsten i gang, og hvad der hjælper dig.",{size:3.3}),
+      H(10,70,80,"Selvværd og selvtillid",{size:4.8,color:"ink"}), T(10,77,78,"Måske tvivler du på dig selv eller stiller høje krav til dig selv. Vi kan arbejde med at styrke dit selvværd og din tillid til det, du kan.",{size:3.3})
     ], {name:"Det kan vi tale om"}),
     P("peri", [
       I("art:1",10,8,80,48,"arch"),
@@ -624,6 +627,7 @@ function pageNode(p, side){
   n.className = "page"; n.dataset.pageId = p.id; n.style.background = col(p.bg);
   if (p.name === "Samtaler på din måde") n.classList.add("room-layout");
   if (p.name === "Velkommen") n.classList.add("welcome-layout");
+  if (p.name === "Det kan vi tale om") n.classList.add("topics-layout");
   if (p.name === "Lidt om mig") n.classList.add("personal-layout");
   const i = pageIndex(p.id);
   n.setAttribute("aria-label", i === 0 ? BK().title + ", forside" : i === PG().length - 1 ? BK().title + ", bagside" : "Side " + i);

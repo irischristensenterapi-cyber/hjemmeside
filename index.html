@@ -468,11 +468,7 @@ function defaultDoc(){
       H(10,49,80,"Tavshedspligt",{size:5,color:"ink"}),
       T(10,56,78,"Som psykoterapeut har jeg tavshedspligt. Det, du fortæller, bliver mellem os.")
     ], {name:"Afbud"}),
-    P("mustard", [
-      S("arc",62,66,34,"teal",-8), S("pebble",10,12,14,"coral"),
-      H(14,38,72,"Har du spørgsmål?",{size:7,align:"center"}),
-      B(31,56,"Skriv til mig","#bog:forside:" + form.id,{size:3.2})
-    ], {folio:false})
+    P(form.bg, form.els.map(el => ({...el, id:uid()})), {name:"Kontakt",folio:false})
   ];
   return {
     siteId:"praksis-bog", savedAt:0, published:false, siteName:"Iris Christensen",

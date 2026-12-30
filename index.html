@@ -180,21 +180,27 @@ body.editing #top{height:30px}
 [data-book="1"],[data-cover="1"]{--art-x:50%;--print:#203c39}
 [data-book="2"],[data-cover="2"]{--art-x:100%;--print:#563716}
 /* Bogryg og omslag mødes ved den lodrette kant til venstre. */
-.tomes{touch-action:pan-y pinch-zoom;gap:calc(var(--size) * var(--gap,.025))}
+.tomes{touch-action:pan-y pinch-zoom;gap:calc(var(--size)*.155)}
+.tomes.compact{gap:calc(var(--size)*.045)}
+.tome.front{--extent:1.032;--yaw:14.306deg;--shift:.063;--ink-visible:0}
+.tome .cast{position:absolute;inset:0;pointer-events:none;transform-origin:left bottom;z-index:-1}
+.tomes.moving .tome{pointer-events:none;--lift:0px;--turn:0deg}
+.tomes.moving .cast{pointer-events:auto}
+.tomes.moving .pull{transition:none}
 .tome{
   --w:var(--size);--depth:calc(var(--w)*.255);
   position:relative;width:calc(var(--w)*var(--extent,.255));height:calc(var(--w)/.74);
   flex:none;padding:0;background:transparent;border:none;cursor:pointer;isolation:isolate;
-  outline-offset:4px;--lift:0px;--turn:0deg;--soft:7px
+  outline-offset:4px;--lift:0px;--turn:0deg
 }
 .tome:nth-child(2){--w:calc(var(--size)*.945)}
 .tome:nth-child(3){--w:calc(var(--size)*.98)}
-.tome::before,.tome::after{
+.cast::before,.cast::after{
   content:"";position:absolute;pointer-events:none;inset:auto -10% -1.2% -2%;height:4%;
   background:linear-gradient(90deg,#421e0eb8 78%,transparent);border-radius:50%;
-  filter:blur(var(--soft));transition:opacity .35s,filter .35s
+  filter:blur(7px);transition:opacity .35s
 }
-.tome::after{
+.cast::after{
   inset:1% 0 0 0;transform-origin:bottom;transform:skewX(-4deg) scaleY(.95);
   box-shadow:7px 0 13px #47220d40;background:#522f163d;
   border-radius:4%;filter:blur(8px);z-index:-1
@@ -225,17 +231,17 @@ body.editing #top{height:30px}
   content:"";position:absolute;inset:5% 0;border-block:1cqw solid currentColor;
   box-shadow:0 -4cqw 0 -3cqw currentColor,0 4cqw 0 -3cqw currentColor;opacity:.46
 }
-.ridge b,.ridge::after{opacity:var(--ink-visible,1)}
+.imprint{position:absolute;inset:0;mix-blend-mode:multiply;opacity:var(--ink-visible,1)}
 .ridge b{
   position:absolute;inset:9% 0 23%;display:grid;place-items:center;
   writing-mode:vertical-rl;transform:rotate(180deg);white-space:nowrap;
   font:400 47cqw/1 var(--display);text-shadow:0 -1px 0 #fff6
 }
-.ridge::after{
+.imprint::after{
   content:"";position:absolute;bottom:8%;left:4%;width:92%;aspect-ratio:1;
-  background:var(--plates) var(--art-x) 100% / 300% 200%;mix-blend-mode:multiply
+  background:var(--plates) var(--art-x) 100% / 300% 200%
 }
-@media (prefers-reduced-motion:reduce){.tome .pull,.tome::before{transition:none}}
+@media (prefers-reduced-motion:reduce){.tome .pull,.cast::before{transition:none}}
 .binding,.page[data-cover]{
   background-image:var(--flowers)!important;background-repeat:no-repeat!important;
   background-size:301% 100%!important;background-position:var(--art-x) center!important;
@@ -258,9 +264,9 @@ body.editing #top{height:30px}
 }
 .binding .title{position:absolute;left:7%;right:2%;top:10.1%}
 @media (hover:hover){
-  .tome:hover{--lift:-10px;--turn:-.5deg;--soft:14px}
+  .tome:hover{--lift:-10px;--turn:-.5deg}
   .tome:nth-child(2):hover{--turn:.45deg}
-  .tome:hover::before{opacity:.55}
+  .tome:hover .cast::before{opacity:.55}
 }
 .tome:focus-visible{--lift:-12px}
 .tome:active{--lift:-6px}
@@ -315,17 +321,23 @@ body.editing #top{height:30px}
   #intro,#intro.leave::before,.binding,.spine,.contact{transition:none}
 }
 #intro[data-mode=enkelt]{--size:min(32vw,36svh,440px)}
+/* Bøgerne i billedet slutter 20% inde. Følg billedets beskæring. */
+#intro{--stack:.158}
+#intro[data-mode=enkelt]{--stack:.2}
 #intro::before{background-image:var(--library);background-size:114% 100%}
 #intro[data-mode=enkelt]::before{background-size:100% 100%}
 #intro[data-mode=enkelt] .headline{top:11%}
 @media(max-aspect-ratio:13/10){
   #intro::before{background-size:120% 100%}
   #intro[data-mode=enkelt]::before{background-size:110% 100%}
-  #intro{--size:20vw}
+  #intro{--size:20vw;--stack:.14}
+  #intro[data-mode=enkelt]{--stack:.17}
 }
 @media(max-aspect-ratio:1/1){
-  #intro::before,#intro[data-mode=enkelt]::before{background:var(--wall) 22% center / auto 100%}
-  #intro,#intro[data-mode=enkelt]{--size:min(55vw,34svh)}
+  #intro::before,#intro[data-mode=enkelt]::before{
+    background-size:150svh 100%;background-position:calc(20% - 5vw) center
+  }
+  #intro,#intro[data-mode=enkelt]{--size:min(53vw,34svh);--stack:.15}
 }
 .try{position:absolute;bottom:0;height:10.8%;width:100%;display:flex;align-items:center;justify-content:center;gap:8px}
 .try[hidden],.choose[hidden]{display:none}
@@ -1249,7 +1261,7 @@ function bindBreeze(cover, index){
     frame = requestAnimationFrame(animate);
   }
   function hover(e){
-    if (e.pointerType === "touch" || reduce.matches || switching || editing ||
+    if (cover.closest(".moving") || e.pointerType === "touch" || reduce.matches || switching || editing ||
         !coverPrint.naturalWidth || !flowers[index]) return;
     const rect = cover.getBoundingClientRect();
     const x = 623*(index+(e.clientX-rect.left)/rect.width);
@@ -1280,7 +1292,7 @@ function windowLight(){
     [-65, -72,365,.33,1.4],[-29,509,196,1.16,4.2],
     [-31,162,291,.97,2.4], [-57,297,238,.67,.4], [-74,421,275,.89,2.9]
   ];
-  let frame, last = 0;
+  let frame, last = 0, lightTime = 0;
   function branch([x,y,length,angle,phase], t, wind){
     const step = length/8;
     for (let j=0;j<8;j++){
@@ -1308,9 +1320,11 @@ function windowLight(){
     }
   }
   function draw(now){
-    if (now-last >= 32){
+    // Behold lyset under bogens korte flyvetur uden at filtrere hele væggen igen.
+    if (!last || (!shelfMotion && !switching && now-last >= 40)){
+      lightTime += Math.min(now-last,65);
       last = now;
-      const t = now/1000;
+      const t = lightTime/1000;
       const wind = .57*Math.sin(t*.78)+.35*Math.sin(1.7*t+.9)+.24*Math.sin(t*2.17);
       ctx.clearRect(0,0,veil.width,veil.height);
       const sx = Math.min(veil.width/1200,veil.height/780);
@@ -1326,8 +1340,10 @@ function windowLight(){
     frame = requestAnimationFrame(draw);
   }
   function resize(){
-    veil.width = Math.ceil(innerWidth*.48);
-    veil.height = Math.ceil(innerHeight*.48);
+    const resolution = Math.min(.38,720/innerWidth,520/innerHeight);
+    veil.width = Math.ceil(innerWidth*resolution);
+    veil.height = Math.ceil(innerHeight*resolution);
+    last = 0;
     ctx.strokeStyle = ctx.fillStyle = "#573919";
   }
   function sync(){
@@ -1354,56 +1370,88 @@ const compact = () => narrow.matches || shelfMode === "enkelt";
 const demo = ["bibliotek","enkelt"].includes(requested) || location.hostname === "raw.githack.com";
 variants.hidden = !demo;
 intro.querySelector(".choose").hidden = demo;
-let entrance = false, shelfFrame = 0, gap = 0, positions = [];
-
-// Bogens synlige bredde er summen af omslagets og ryggens projektioner.
-// Når én bog tager over fra en anden, bytter de plads i samme tempo.
+let entrance = false, shelfMotion = null;
 const depth = .255, full = Math.hypot(1, depth);
-function paintVolume(el, p, lift){
-  const extent = depth+(full-depth)*p;
-  const yaw = p === 0 ? Math.PI/2 : Math.atan(depth)+Math.acos(Math.min(1,extent/full));
-  el.style.setProperty("--ink-visible",clamp((yaw-.36)*3,0,1));
-  el.style.setProperty("--extent",extent);
-  el.style.setProperty("--shift",depth*Math.sin(yaw));
-  el.style.setProperty("--yaw",yaw+"rad");
-  el.style.setProperty("--hop",(-lift)+"%");
+const mix = (a,b,t) => a+(b-a)*t;
+const easeShelf = t => t*t*(3-2*t);
+
+// Ryggene står til venstre i fotografiet. Løft den yderste bog først,
+// så de andre kan følge efter uden at passere gennem hinanden.
+function shelfPose(a,b,t){
+  const u = easeShelf(t);
+  const lift = Math.sin(Math.PI*t);
+  return {
+    x: mix(a.x,b.x,u),
+    scale: mix(a.scale,1,u),
+    rise: mix(a.rise,0,u) + lift*(a.scale < 1 ? 5 : 2),
+    face: mix(a.face,b.face,easeShelf(clamp((t-(a.scale < 1 ? .13 : 0))/(a.scale < 1 ? .87 : 1),0,1)))
+  };
+}
+function stopShelf(){
+  if (!shelfMotion) return;
+  for (const animation of shelfMotion.animations) animation.cancel();
+  shelfMotion = null;
+  entrance = false;
+  row.classList.remove("moving");
 }
 function arrange(replay = false, immediate = false){
-  cancelAnimationFrame(shelfFrame);
   const items = [...row.children];
   const single = compact();
-  const wave = replay && shelfMode === "bibliotek";
-  const endGap = single ? .045 : .155;
-  const animate = !immediate && !reduce.matches;
-  entrance = animate && replay;
-  const from = items.map((_,i)=> replay ? 0 : (positions[i] || 0));
-  const startGap = replay ? .02 : gap;
-  const ease = t => t*t*(3-2*t);
-  const duration = replay ? 940 : 560;
-  const lead = replay ? (wave && single ? 580 : 410) : 0;
-  let start;
-  function tick(now){
-    start ??= now;
-    const time = animate ? now-start-lead : Infinity;
-    const t = clamp(time/duration,0,1);
-    gap = startGap+(endGap-startGap)*ease(t);
-    row.style.setProperty("--gap",gap);
-    let more = false;
-    items.forEach((item,i)=>{
-      const u = clamp((time-(!wave || single ? 0 : i*155))/duration,0,1);
-      const target = !single || chosen === i ? 1 : 0;
-      const p = from[i]+(target-from[i])*ease(u);
-      positions[i] = p;
-      // På smalle skærme løfter bøgerne sig kort efter hinanden, før den første vender sig.
-      const pulse = wave && single ? 2.8*Math.sin(Math.PI*clamp((time+480-i*145)/380,0,1))**2 : 0;
-      const lift = Math.sin(Math.PI*u)*(target ? 3.2 : .8)*Math.abs(target-from[i]);
-      paintVolume(item,p,pulse+lift);
-      if (u < 1) more = true;
-    });
-    if (more) shelfFrame = requestAnimationFrame(tick);
-    else entrance = false;
+  const animate = !immediate && !reduce.matches && !!Element.prototype.animate;
+  // Ved hurtigt skift med musen fortsætter vi fra den igangværende bevægelse.
+  const before = !animate || replay ? [] : items.map((el,i)=>
+    shelfMotion ? shelfMotion.current(i) :
+    {x:el.offsetLeft,scale:1,rise:0,face:el.classList.contains("front") ? 1 : 0});
+  stopShelf();
+  row.classList.toggle("compact",single);
+  items.forEach((el,i)=>el.classList.toggle("front",!single || chosen === i));
+  if (!animate) return;
+
+  // Mål slutpositionerne én gang. Under bevægelsen ændres kun transform og opacity.
+  entrance = replay;
+  row.classList.add("moving");
+  const width = row.clientWidth;
+  let stack = parseFloat(getComputedStyle(row).getPropertyValue("--stack"))*width;
+  const duration = replay ? 1030 : 510;
+  const paths = items.map((el,i)=>{
+    const cover = el.querySelector(".volume");
+    const w = parseFloat(getComputedStyle(cover).width);
+    const target = {x:el.offsetLeft,face:el.classList.contains("front") ? 1 : 0};
+    const scale = single && !narrow.matches ? .76 : .84;
+    const start = replay ? {x:stack,scale,rise:.2,face:0} : before[i];
+    stack += w*depth*scale + 1;
+    const delay = replay ? 440+(items.length-1-i)*225 : 0;
+    return {el,cover,w,target,start,delay};
+  });
+
+  const animations = [];
+  for (const path of paths){
+    const {el,cover,w,target,start,delay} = path;
+    const turns = [], shadows = [], lettering = [];
+    // Ryggens bredde plus omslagets projektion bestemmer drejevinklen.
+    for (let k=0;k<=32;k++){
+      const pose = shelfPose(start,target,k/32);
+      const extent = mix(depth,full,pose.face);
+      const yaw = Math.atan(depth)+Math.acos(Math.min(1,extent/full));
+      const x = pose.x-target.x;
+      const hinge = depth*Math.sin(yaw)*w*pose.scale;
+      turns.push({transform:`translate3d(${x+hinge}px,${-pose.rise}%,0) scale(${pose.scale}) rotateX(-.8deg) rotateY(${yaw}rad)`});
+      shadows.push({transform:`translateX(${x}px) scale(${pose.scale*extent/(target.face ? full : depth)},${pose.scale})`,
+        opacity:1-Math.max(0,pose.rise)*.11});
+      lettering.push({opacity:clamp((yaw-.36)*3,0,1)});
+    }
+    const timing = {duration,delay,fill:"both"};
+    path.turn = cover.animate(turns,timing);
+    animations.push(path.turn, el.querySelector(".cast").animate(shadows,timing),
+      el.querySelector(".imprint").animate(lettering,timing));
   }
-  tick(performance.now());
+  const motion = shelfMotion = {animations,current(i){
+    const {start,target,delay,turn} = paths[i];
+    return shelfPose(start,target,clamp((turn.currentTime-delay)/duration,0,1));
+  }};
+  Promise.all(animations.map(a=>a.finished)).then(()=>{
+    if (shelfMotion === motion) stopShelf();
+  },()=>{}); // En ny bevægelse eller et klik kan have afbrudt animationen.
 }
 function previewBook(i){
   if (!compact() || !onShelf() || switching || chosen === i) return;
@@ -1450,13 +1498,15 @@ variants.addEventListener("click",e=>{
   arrange(true);
 });
 for (const mq of [narrow,reduce]) mq.addEventListener("change",()=>{ if (onShelf()) arrange(false,true); });
+addEventListener("resize",()=>{ if (shelfMotion) stopShelf(); });
 function renderIntro(replay = false){
   applyMode();
   if (!replay) chosen = bookIdx;
   row.innerHTML = doc.books.map((b, i) =>
     `<button type="button" class="tome" data-book="${i}" style="--c:${col(b.color)}">
+      <span class="cast" aria-hidden="true"></span>
       <span class="pull"><span class="volume">
-        <span class="ridge" aria-hidden="true"><b>${esc(b.title)}</b></span>
+        <span class="ridge" aria-hidden="true"><span class="imprint"><b>${esc(b.title)}</b></span></span>
         <span class="binding"><span class="title">${esc(b.title)}</span></span>
       </span></span>
     </button>`
@@ -1489,8 +1539,11 @@ async function leaveIntro(i, pageId){
   if (switching || !onShelf()) return;
   switching = true;
   const tome = intro.querySelector(`.tome[data-book="${i}"]`);
-  cancelAnimationFrame(shelfFrame);
-  flyOrigin = {rect: tome.getBoundingClientRect(), rot: tome.offsetWidth / tome.offsetHeight < .5 ? 78 : 0};
+  const source = tome.querySelector(".binding").getBoundingClientRect();
+  const spine = tome.querySelector(".ridge").getBoundingClientRect();
+  const rect = {left:spine.left,top:spine.top,width:source.right-spine.left,height:spine.height};
+  flyOrigin = {rect, rot: rect.width / rect.height < .5 ? 78 : 0};
+  stopShelf();
   tome.style.visibility = "hidden";
   $("#decor").append($("#leaf-shadows"));
   intro.classList.add("leave");

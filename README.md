@@ -1,15 +1,17 @@
-# Hjemmeside
+# Iris Christensen · Boghylden
 
-Landingpage, hvor hver side er en bog på en hylde. Hele siden er én fil: `index.html`.
+## Se designet
 
-## Åbn og læg online
-- Dobbeltklik på `index.html`, eller læg filen på et webhotel (GitHub Pages, Netlify, Simply osv.).
+1. Åbn [index.html](./index.html) her på GitHub. Vælg **Download raw file** øverst til højre. Filen kan være for stor til, at GitHub viser koden.
+2. Dobbeltklik på den hentede fil for at åbne den i din browser. Billeder og skrifttyper følger med.
+3. Vælg **Velkommen**, **Om mig** eller **Praktisk**. Brug pilene, rul eller stryg op og ned for at bladre. Vælg **Boghylden** eller tryk **Esc** for at sætte bogen tilbage.
 
 ## Ret indholdet
-1. Åbn `index.html` i en browser og klik på **Rediger** nederst til højre.
-2. Ret tekst, billeder og papirklip direkte på siderne. Ændringerne gemmes i din browser.
-3. Vælg **Gem → Download hjemmeside** og erstat `index.html` med den nye fil.
-4. For at rette i en allerede offentliggjort fil: åbn den med `#rediger` bag adressen. Det er ikke et login.
 
-## Kontaktformularen
-Uden opsætning åbner formularen den besøgendes mailprogram med beskeden udfyldt. For at få beskederne direkte i din indbakke kan du indsætte en adresse fra en formular-tjeneste (fx Formspree) under formularen i redigeringstilstand.
+Åbn en bog i den lokale arbejdsfil på en computer og klik på **Rediger** nederst til højre. På en udgivet version kan du åbne redigering ved at tilføje `#rediger` til adressen. Det åbner kun en lokal kladde i din browser.
+
+Vælg en bog i redigeringsmenuen. Dobbeltklik på tekst og billeder for at rette dem. Vælg **Gem → Download hjemmeside**, når du vil gemme resultatet i en ny, selvstændig HTML-fil. En ændring i browseren opdaterer ikke GitHub.
+
+## Inden udgivelse
+
+Kontaktformularen har en eksempeladresse og er derfor slået fra. Der er en formular i **Velkommen** og en i **Praktisk**. Klik på hver formular i redigeringstilstand og angiv den rigtige modtager i **Send til** eller en formulartjeneste. Med en modtageradresse alene åbner formularen den besøgendes mailprogram. Test begge formularer før udgivelse.
